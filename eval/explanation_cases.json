@@ -1,0 +1,8 @@
+[
+  {"id": "E1", "driver": "max_verstappen", "race": ["British Grand Prix", 2023], "note": "pole sitter, expected predicted podium"},
+  {"id": "E2", "driver": "norris", "race": ["British Grand Prix", 2023], "note": "front-row start for a midfield-form team"},
+  {"id": "E3", "driver": "sargeant", "race": ["British Grand Prix", 2023], "note": "back-of-grid rookie, expected predicted non-podium"},
+  {"id": "E4", "driver": "alonso", "race": ["Bahrain Grand Prix", 2023], "note": "first race for a new team: standings missing, team form changed"},
+  {"id": "E5", "driver": "leclerc", "race": ["Monaco Grand Prix", 2024], "note": "pole at home"},
+  {"id": "E6", "driver": "tsunoda", "race": ["Japanese Grand Prix", 2024], "note": "midfield start, expected predicted non-podium"}
+]

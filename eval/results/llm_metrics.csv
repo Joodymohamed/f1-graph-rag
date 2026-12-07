@@ -1,0 +1,13 @@
+tag,model,style,answers,correctness,faithfulness,mean_latency_s,mean_input_tokens,mean_output_tokens,api_failures,oos_refusal_rate
+run1,gpt-oss-120b,few_shot,27.0,1.0,1.0,0.765,1518.4,76.9,0,1.0
+run1,gpt-oss-120b,zero_shot,27.0,1.0,0.8519,1.25,493.9,115.6,0,1.0
+run1,llama3.2-3b,few_shot,27.0,0.963,1.0,2.485,1485.0,54.9,0,1.0
+run1,llama3.2-3b,zero_shot,27.0,0.963,0.9259,2.827,452.0,71.6,0,1.0
+run1,qwen3.8-27b,few_shot,27.0,1.0,1.0,0.803,1584.2,61.1,0,1.0
+run1,qwen3.8-27b,zero_shot,27.0,1.0,0.8519,0.992,513.1,71.0,0,1.0
+run2,llama3.2-3b,few_shot,28.0,0.9643,1.0,2.679,1615.2,58.7,0,1.0
+run2,llama3.2-3b,zero_shot,28.0,0.9643,0.9643,3.235,483.2,83.0,0,1.0
+run2_gptfew,gpt-oss-120b,few_shot,28.0,1.0,1.0,1.014,1639.1,82.2,0,1.0
+run2_qwen,qwen3.8-27b,few_shot,28.0,1.0,1.0,1.05,1729.9,61.0,0,1.0
+run2_qwen,qwen3.8-27b,zero_shot,28.0,1.0,0.9643,0.892,509.9,75.1,0,1.0
+run2_gptzero,gpt-oss-120b,zero_shot,28.0,1.0,0.8929,1.092,525.1,129.6,0,1.0

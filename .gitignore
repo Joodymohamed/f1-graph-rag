@@ -1,0 +1,10 @@
+.env
+config.txt
+__pycache__/
+*.pyc
+logs/*.jsonl
+.streamlit/secrets.toml
+.ipynb_checkpoints/
+data/*.csv
+.DS_Store
+.venv/

@@ -1,0 +1,31 @@
+id,category,turns,failure_stage,expected_intent,intent,expected_question,question_id,model,style,question,answer,extra_numbers,extra_names
+Q26,follow_up,How many points did Max Verstappen score in 2021? || How many points did he score in 2019?,intent,driver_performance,,driver_season_summary,,(pipeline),,,,,
+Q11,normal,,hallucination,,,,,gpt-oss-120b,zero_shot,Which driver has won the most races at Monaco?,"Ayrton Senna holds the record at the Circuit de Monaco with **6** victories, achieved in **1987, 1989, 1990, 1991, 1992** and **1993**.  
+
+These figures cover World Championship Grand Prix results from 1950 to 2024.","[1950.0, 2024.0]",[]
+Q11,normal,,hallucination,,,,,qwen3.8-27b,zero_shot,Which driver has won the most races at Monaco?,"Ayrton Senna holds the record for the most wins at the Circuit de Monaco with 6 victories. He is followed by Graham Hill and Michael Schumacher, who each have 5 wins. These figures cover World Championship Grand Prix results from 1950 to 2024.","[1950.0, 2024.0]",[]
+Q11,normal,,hallucination,,,,,llama3.2-3b,zero_shot,Which driver has won the most races at Monaco?,"Ayrton Senna has won the most races at Monaco with 6 victories, tied with Michael Schumacher who also won 5 races. Graham Hill and Alain Prost also won 5 races each. Jackie Stewart won 3 races.
+
+6, 5, 5, 3
+Data scope: A win = position 1, 1950-2024.","[1950.0, 2024.0]",[]
+Q13,normal,,hallucination,,,,,qwen3.8-27b,zero_shot,Who took the most pole positions in 2023?,"Max Verstappen took the most pole positions in 2023 with 13, ahead of Charles Leclerc who secured 4. These figures cover World Championship Grand Prix qualifying results from 1950 to 2024, noting that data is missing before 1994 and incomplete before 2003.","[1950.0, 2024.0]",[]
+Q14,normal,,hallucination,,,,,gpt-oss-120b,zero_shot,How many times did Alexander Albon reach Q3 in 2022?,"Alexander Albon reached Q3 **1** time in the 2022 season.  
+
+These figures cover World Championship Grand Prix qualifying sessions (including Q3 appearances) from 1950 through 2024.","[1950.0, 2024.0]",[]
+Q15,normal,,model misread rows,,,,,llama3.2-3b,zero_shot,What was the fastest pit stop at the 2023 Qatar Grand Prix?,"The fastest pit stop at the 2023 Qatar Grand Prix was by Lando Norris, with a duration of 27.611 seconds. This is also the fastest pit stop by Lando Norris, as he completed it twice. The fastest pit stop was completed by Norris during his 2nd stop.
+
+The duration of the fastest pit stop is 27.61 seconds.
+
+The data scope for pit stop duration is from 2011.
+
+Note: The Results do not contain information on the fastest pit stop for other drivers.",[],[]
+Q19,normal,,hallucination,,,,,gpt-oss-120b,zero_shot,How does Lewis Hamilton perform at his home Grand Prix?,"Lewis Hamilton has started 19 home Grands Prix, winning 9 of them and reaching the podium 15 times – a podium rate of 0.79 and an average finishing position of 2.95. Away from home he has 337 starts, 96 wins, 187 podiums, a podium rate of 0.55 and an average finish of 5.14. These figures cover World Championship races from 1950‑2024 and exclude any entries where the driver did not qualify, pre‑qualify or withdrew.","[1950.0, 2024.0]",[]
+Q19,normal,,hallucination,,,,,qwen3.8-27b,zero_shot,How does Lewis Hamilton perform at his home Grand Prix?,"Lewis Hamilton has started 19 times at his home Grand Prix, securing 9 wins and 15 podiums for a podium rate of 0.79 and an average finish of 2.95. In contrast, his away record shows 337 starts with 96 wins, 187 podiums, a 0.55 podium rate, and an average finish of 5.14. These figures cover World Championship Grand Prix results from 1950-2024, excluding entries that did not qualify, prequalify, or withdrew.","[1950.0, 2024.0]",[]
+Q20,normal,,hallucination,,,,,gpt-oss-120b,zero_shot,Which drivers have the most wins at their home race?,"Lewis Hamilton leads with 9 home‑race wins, followed by Michael Schumacher also on 9 wins; Alain Prost has 6, Jim Clark and Nigel Mansell each have 5, Juan Fangio 4, Fernando Alonso and Max Verstappen 3, Alberto Ascari and Ayrton Senna 2. These figures cover World Championship Grand Prix results from 1950‑2024 and exclude the Indianapolis 500.",[1950.0],[]
+Q20,normal,,hallucination,,,,,qwen3.8-27b,zero_shot,Which drivers have the most wins at their home race?,"Lewis Hamilton and Michael Schumacher are tied for the most home race wins, with 9 victories each. They are followed by Alain Prost with 6 home wins and Jim Clark and Nigel Mansell with 5 each. These figures cover World Championship Grand Prix results from 1950-2024, excluding the Indianapolis 500.",[1950.0],[]
+Q20,normal,,hallucination,,,,,llama3.2-3b,zero_shot,Which drivers have the most wins at their home race?,"The drivers with the most wins at their home race are Lewis Hamilton and Michael Schumacher, both with 9 home wins. 
+
+9 home wins for Lewis Hamilton at the British Grand Prix, and 9 home wins for Michael Schumacher at the German Grand Prix.
+
+The data scope covers World Championship Grand Prix results, qualifying and pit stops, from 1950 to 2024, excluding the Indianapolis 500.",[1950.0],[]
+Q24,follow_up,,model misread rows,,,,,llama3.2-3b,few_shot,And in 2020?,"Lewis Hamilton has 2 podiums at Silverstone Circuit in 2020, with an average finish of 1.5. The knowledge graph data is insufficient to tell you if he had a fastest lap there. Figures count race starts only, excluding non-qualifications and withdrawals.",[],[]

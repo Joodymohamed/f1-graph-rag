@@ -1,0 +1,4 @@
+model,items,fluency_r1,fluency_r2,fluency_mean,causal_rate
+gpt-oss-120b,40,4.825,4.625,4.725,0.0
+llama3.2-3b,40,3.75,3.6,3.675,0.0
+qwen3.8-27b,40,4.925,4.875,4.9,0.0

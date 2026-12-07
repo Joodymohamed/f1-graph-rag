@@ -1,0 +1,10 @@
+id,category,turns,failure_stage,expected_intent,intent,expected_question,question_id,model,style,question,answer,extra_numbers,extra_names
+Q15,normal,,model misread rows,,,,,llama3.2-3b,zero_shot,What was the fastest pit stop at the 2023 Qatar Grand Prix?,"The fastest pit stop at the 2023 Qatar Grand Prix was by Lando Norris, with a duration of 27.611 seconds. This is also the fastest pit stop for Norris in this race. The second-fastest pit stop was by Charles Leclerc, with a duration of 27.513 seconds.
+
+Data scope: The data scope for pit stop duration is from 2011.",[],[]
+Q17,normal,,hallucination,,,,,llama3.2-3b,zero_shot,Which drivers changed teams between 2020 and 2021?,"The drivers who changed teams between 2020 and 2021 are Carlos Sainz, Daniel Ricciardo, Esteban Ocon, Lance Stroll, Sebastian Vettel, and Sergio Pérez. Carlos Sainz moved from McLaren to Ferrari, Daniel Ricciardo from Renault to McLaren, Esteban Ocon from Renault to Alpine F1 Team, Lance Stroll from Racing Point to Aston Martin, Sebastian Vettel from Ferrari to Aston Martin, and Sergio Pérez from Racing Point to Red Bull. 
+
+2020: 6, 2021: 6, 2020 Season: 6, 2021 Season: 6, 2020 Entries: 6, 2021 Entries: 6, 2020 ConstructorId: 6, 2021 ConstructorId: 6, 2020 TeamId: 6, 2021 TeamId: 6, 2020 DriverId: 6, 2021 DriverId: 6, 2020 Season: 2020, 2021 Season: 2021, 2020 Entries: 6, 2021 Entries: 6, 2020 ConstructorId: 6, 2021 ConstructorId: 6, 2020 TeamId: 6, 2021 TeamId: 6, 2020 DriverId: 6, 2021 DriverId: 6.
+
+These figures cover the 2020 and 2021 seasons, and exclude the 1950-2024 period.","[6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 1950.0, 2024.0]",[]
+Q24,follow_up,,model misread rows,,,,,llama3.2-3b,few_shot,And in 2020?,"Lewis Hamilton has 2 podiums at Silverstone in 2020 from 2 starts, with an average finish of 1.5. The knowledge graph data is insufficient to tell you his fastest lap there. Figures count race starts only, excluding non-qualifications and withdrawals.",[],[]

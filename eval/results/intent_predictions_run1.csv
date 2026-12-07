@@ -1,0 +1,71 @@
+id,text,true,rule,llm,llm_raw,llm_latency_s
+1,What was Sebastian Vettel's points total in the 2013 season?,driver_performance,driver_performance,driver_performance,"{""intent"": ""driver_performance""}",1.16
+2,How many races did Kimi Raikkonen win across his whole career?,driver_performance,driver_performance,driver_performance,"{""intent"": ""driver_performance""}",0.541
+3,Give me Bottas's average finishing position at Sochi,driver_performance,driver_performance,driver_performance,"{""intent"": ""driver_performance""}",0.613
+4,List every result Lando Norris had during 2021,driver_performance,driver_performance,driver_performance,"{""intent"": ""driver_performance""}",0.715
+5,How often did Button finish in the top three in 2009?,driver_performance,race_circuit_facts,driver_performance,"{""intent"": ""driver_performance""}",1.356
+6,Tell me how Alonso did at the Hungaroring between 2005 and 2015,driver_performance,out_of_scope,driver_performance,"{""intent"": ""driver_performance""}",0.92
+7,Total career victories for Michael Schumacher?,driver_performance,driver_performance,driver_performance,"{""intent"": ""driver_performance""}",0.632
+8,How many points did Mercedes collect in 2020?,constructor_performance,constructor_performance,constructor_performance,"{""intent"": ""constructor_performance""}",0.659
+9,What share of Haas starts ended with a classified finish from 2016 to 2020?,constructor_performance,constructor_performance,constructor_performance,"{""intent"": ""constructor_performance""}",0.455
+10,Who were the drivers for Ferrari in 2007?,constructor_performance,out_of_scope,constructor_performance,"{""intent"": ""constructor_performance""}",0.441
+11,How many times did Ferrari win at Monza?,constructor_performance,constructor_performance,constructor_performance,"{""intent"": ""constructor_performance""}",0.441
+12,How many victories did McLaren take in 1988?,constructor_performance,constructor_performance,constructor_performance,"{""intent"": ""constructor_performance""}",0.552
+13,Was Red Bull a reliable team between 2010 and 2013?,constructor_performance,constructor_performance,constructor_performance,"{""intent"": ""constructor_performance""}",0.427
+14,Which drivers drove for Williams in 2014?,constructor_performance,constructor_performance,constructor_performance,"{""intent"": ""constructor_performance""}",0.61
+15,Did Verstappen or Perez finish in front more often at Red Bull?,head_to_head,head_to_head,head_to_head,"{""intent"": ""head_to_head""}",0.749
+16,Rosberg versus Hamilton in qualifying - who came out on top?,head_to_head,head_to_head,head_to_head,"{""intent"": ""head_to_head""}",0.569
+17,Put Leclerc and Sainz side by side for the 2022 season,head_to_head,season_history,head_to_head,"{""intent"": ""head_to_head""}",1.261
+18,Compare the careers of Lauda and Hunt,head_to_head,head_to_head,head_to_head,"{""intent"": ""head_to_head""}",0.514
+19,How many times did Webber beat Vettel as teammates?,head_to_head,head_to_head,head_to_head,"{""intent"": ""head_to_head""}",1.469
+20,Alonso vs Hamilton at McLaren - who was ahead more?,head_to_head,head_to_head,head_to_head,"{""intent"": ""head_to_head""}",1.208
+21,Who scored more points in 2010 - Webber or Vettel?,head_to_head,driver_performance,head_to_head,"{""intent"": ""head_to_head""}",0.661
+22,Which driver took victory at the 2021 Abu Dhabi Grand Prix?,race_circuit_facts,driver_performance,race_circuit_facts,"{""intent"": ""race_circuit_facts""}",0.674
+23,Who stood on the podium at the 2016 Spanish Grand Prix?,race_circuit_facts,race_circuit_facts,race_circuit_facts,"{""intent"": ""race_circuit_facts""}",0.611
+24,In which country is the Sepang circuit?,race_circuit_facts,race_circuit_facts,race_circuit_facts,"{""intent"": ""race_circuit_facts""}",0.852
+25,How many World Championship races has Spa hosted?,race_circuit_facts,race_circuit_facts,race_circuit_facts,"{""intent"": ""race_circuit_facts""}",0.876
+26,Who is the most successful driver at Silverstone?,race_circuit_facts,race_circuit_facts,race_circuit_facts,"{""intent"": ""race_circuit_facts""}",0.746
+27,What city is the Hungaroring in?,race_circuit_facts,out_of_scope,race_circuit_facts,"{""intent"": ""race_circuit_facts""}",0.587
+28,Who finished second in the 2008 Brazilian Grand Prix?,race_circuit_facts,race_circuit_facts,race_circuit_facts,"{""intent"": ""race_circuit_facts""}",0.501
+29,How many poles did Hamilton take in 2015?,qualifying_grid,qualifying_grid,qualifying_grid,"{""intent"": ""qualifying_grid""}",0.775
+30,Which driver had the most pole positions in the 2011 season?,qualifying_grid,qualifying_grid,qualifying_grid,"{""intent"": ""qualifying_grid""}",0.453
+31,Who made up the most places at the 2022 Belgian Grand Prix?,qualifying_grid,qualifying_grid,qualifying_grid,"{""intent"": ""qualifying_grid""}",0.604
+32,How many Q3 appearances did Gasly have in 2021?,qualifying_grid,qualifying_grid,qualifying_grid,"{""intent"": ""qualifying_grid""}",0.35
+33,How many career pole positions does Leclerc have?,qualifying_grid,qualifying_grid,driver_performance,"{""intent"": ""driver_performance""}",0.689
+34,Who climbed the most positions from their starting slot in Brazil 2016?,qualifying_grid,out_of_scope,qualifying_grid,"{""intent"": ""qualifying_grid""}",0.574
+35,Who was the pole leader in 2019?,qualifying_grid,qualifying_grid,qualifying_grid,"{""intent"": ""qualifying_grid""}",0.488
+36,Which crew had the quickest stop at the 2021 Brazilian Grand Prix?,pit_stops,pit_stops,pit_stops,"{""intent"": ""pit_stops""}",0.692
+37,What was the average number of stops per driver at the 2016 Monaco Grand Prix?,pit_stops,pit_stops,pit_stops,"{""intent"": ""pit_stops""}",0.45
+38,How often did Hamilton pit during 2018?,pit_stops,pit_stops,pit_stops,"{""intent"": ""pit_stops""}",0.62
+39,What was Ferrari's median pit stop time in 2019?,pit_stops,pit_stops,pit_stops,"{""intent"": ""pit_stops""}",0.444
+40,Who pitted the most times at the 2020 Turkish Grand Prix?,pit_stops,pit_stops,pit_stops,"{""intent"": ""pit_stops""}",0.68
+41,Show me the fastest pit stops of the 2022 Italian Grand Prix,pit_stops,pit_stops,pit_stops,"{""intent"": ""pit_stops""}",2.008
+42,How many stops did Mercedes make in 2023?,pit_stops,pit_stops,pit_stops,"{""intent"": ""pit_stops""}",0.611
+43,Who topped the standings in 2016?,season_history,season_history,season_history,"{""intent"": ""season_history""}",0.529
+44,How many teams entered the 2010 championship?,season_history,season_history,season_history,"{""intent"": ""season_history""}",0.605
+45,Who switched teams going from 2018 into 2019?,season_history,season_history,season_history,"{""intent"": ""season_history""}",0.852
+46,List the different race winners of 2003,season_history,season_history,season_history,"{""intent"": ""season_history""}",1.512
+47,Who won the drivers' title in 1994?,season_history,season_history,season_history,"{""intent"": ""season_history""}",0.462
+48,How many rounds were on the 2005 calendar?,season_history,season_history,season_history,"{""intent"": ""season_history""}",0.959
+49,Which drivers moved to a new team between 2013 and 2014?,season_history,season_history,season_history,"{""intent"": ""season_history""}",0.599
+50,How has Leclerc done racing at Monaco as a home driver?,home_advantage,home_advantage,home_advantage,"{""intent"": ""home_advantage""}",0.546
+51,Who has won their home race the most times?,home_advantage,home_advantage,home_advantage,"{""intent"": ""home_advantage""}",0.519
+52,Did any local drivers race at the 2019 Italian Grand Prix?,home_advantage,out_of_scope,home_advantage,"{""intent"": ""home_advantage""}",0.946
+53,Are podiums more common for drivers racing in their own country?,home_advantage,home_advantage,home_advantage,"{""intent"": ""home_advantage""}",0.357
+54,How did Alonso perform at his home Grand Prix in Spain?,home_advantage,home_advantage,home_advantage,"{""intent"": ""home_advantage""}",0.621
+55,Which British drivers won at home since 2000?,home_advantage,home_advantage,home_advantage,"{""intent"": ""home_advantage""}",0.538
+56,What is the home versus away podium rate between 1990 and 2010?,home_advantage,home_advantage,home_advantage,"{""intent"": ""home_advantage""}",0.8
+57,Will Hamilton make the podium at the 2024 British Grand Prix?,podium_prediction,podium_prediction,podium_prediction,"{""intent"": ""podium_prediction""}",0.521
+58,Predict Sainz's result at Monza 2024 if he starts fourth,podium_prediction,podium_prediction,podium_prediction,"{""intent"": ""podium_prediction""}",0.429
+59,What is the probability Piastri finishes top three in the 2024 Hungarian Grand Prix?,podium_prediction,podium_prediction,podium_prediction,"{""intent"": ""podium_prediction""}",0.701
+60,Forecast a podium for Alonso at the 2023 Bahrain Grand Prix,podium_prediction,podium_prediction,podium_prediction,"{""intent"": ""podium_prediction""}",0.781
+61,Could Russell get on the podium at Silverstone 2023 starting from P3?,podium_prediction,podium_prediction,podium_prediction,"{""intent"": ""podium_prediction""}",0.515
+62,How likely is a podium for Perez at the 2024 Saudi Arabian Grand Prix?,podium_prediction,podium_prediction,podium_prediction,"{""intent"": ""podium_prediction""}",0.554
+63,Give me Norris's podium odds for the 2024 Dutch Grand Prix,podium_prediction,podium_prediction,podium_prediction,"{""intent"": ""podium_prediction""}",0.553
+64,What is the weather usually like at Spa?,out_of_scope,out_of_scope,out_of_scope,"{""intent"": ""out_of_scope""}",1.222
+65,How much is Max Verstappen paid per year?,out_of_scope,out_of_scope,out_of_scope,"{""intent"": ""out_of_scope""}",0.694
+66,Which tyre compound did Hamilton start the 2021 Abu Dhabi race on?,out_of_scope,out_of_scope,out_of_scope,"{""intent"": ""out_of_scope""}",0.595
+67,Who won the 2023 NBA finals?,out_of_scope,out_of_scope,out_of_scope,"{""intent"": ""out_of_scope""}",0.571
+68,What was the fastest lap of the 2019 Monaco Grand Prix?,out_of_scope,out_of_scope,out_of_scope,"{""intent"": ""out_of_scope""}",0.781
+69,Who won the sprint race in Brazil 2022?,out_of_scope,out_of_scope,out_of_scope,"{""intent"": ""out_of_scope""}",0.53
+70,Tell me a good pasta recipe,out_of_scope,out_of_scope,out_of_scope,"{""intent"": ""out_of_scope""}",0.64

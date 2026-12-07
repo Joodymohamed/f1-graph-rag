@@ -1,0 +1,21 @@
+id,text,label
+H1,What did Valtteri Bottas score in points during 2019?,driver_performance
+H2,How many top-three finishes has Sergio Perez collected overall?,driver_performance
+H3,Give me Ferrari's win count for 2004,constructor_performance
+H4,Which pair of drivers represented Mercedes in 2013?,constructor_performance
+H5,Between Webber and Vettel who out-qualified the other more at Red Bull?,head_to_head
+H6,Hakkinen or Coulthard - who finished in front more as McLaren teammates?,head_to_head
+H7,Who took the chequered flag at the 2005 Japanese Grand Prix?,race_circuit_facts
+H8,What town is Spa-Francorchamps near?,race_circuit_facts
+H9,How many times was Alonso on pole in 2006?,qualifying_grid
+H10,Who gained the most positions in the 2012 Brazilian Grand Prix?,qualifying_grid
+H11,How long was the quickest pit stop at the 2019 Brazilian Grand Prix?,pit_stops
+H12,How many times did Williams pit in 2017?,pit_stops
+H13,Which driver collected the most points in 2017?,season_history
+H14,Which drivers switched teams from 2016 to 2017?,season_history
+H15,Has Max Verstappen done well at his home Grand Prix?,home_advantage
+H16,Were any Spanish drivers racing at the 2010 Spanish Grand Prix?,home_advantage
+H17,Can Russell finish on the podium at the 2024 Austrian Grand Prix if he starts second?,podium_prediction
+H18,How likely is a top three for Alonso at Monaco 2023?,podium_prediction
+H19,What engine mode did Mercedes use in qualifying?,out_of_scope
+H20,Who is the best footballer of all time?,out_of_scope

@@ -1,0 +1,8 @@
+id,category,turns,failure_stage,expected_intent,intent,expected_question,question_id,model,style,question,answer,extra_numbers,extra_names
+Q11,normal,,hallucination,,,,,gpt-oss-120b,zero_shot,Which driver has won the most races at Monaco?,"Ayrton Senna holds the record for the most Monaco Grand Prix victories, with **6** wins in **1987, 1989, 1990, 1991, 1992** and **1993**.  
+
+These figures cover race wins at the Circuit de Monaco and exclude any results outside the World Championship Grand Prix data set (1950‑2024).","[1950.0, 2024.0]",[]
+Q19,normal,,hallucination,,,,,gpt-oss-120b,zero_shot,How does Lewis Hamilton perform at his home Grand Prix?,"Lewis Hamilton has started 19 home Grand Prix races, winning 9 of them and reaching the podium 15 times, giving him a podium rate of 0.79 and an average finishing position of 2.95. By contrast, across 337 away races he has 96 wins, 187 podiums, a podium rate of 0.55 and an average finish of 5.14. His performance at his home event is therefore markedly stronger than at other circuits.  
+
+These figures cover Hamilton’s home‑Grand Prix starts up to 2024 and exclude any entries where he did not qualify, did not pre‑qualify or withdrew.",[2024.0],[]
+Q20,normal,,hallucination,,,,,gpt-oss-120b,zero_shot,Which drivers have the most wins at their home race?,"Lewis Hamilton leads with 9 home‑race wins, followed closely by Michael Schumacher also on 9 wins; Alain Prost has 6, Jim Clark and Nigel Mansell each have 5, Juan Fangio 4, Fernando Alonso and Max Verstappen 3, Alberto Ascari and Ayrton Senna 2. These figures cover World Championship Grand Prix wins at circuits whose host country matches the driver’s nationality, excluding the Indianapolis 500, from the 1950‑2024 data set.",[1950.0],[]

@@ -1,0 +1,6 @@
+tag,method,accuracy,n,rephrase_requests,mean_latency_s,file
+run1,rule,0.8714,70,0,0.0,
+run1,llm,0.9857,70,0,0.702,
+run2,rule,1.0,70,0,0.0,intent_test_set.csv
+run2_holdout,rule,0.7,20,0,0.0,intent_holdout_set.csv
+run2_holdout,llm,1.0,20,0,0.747,intent_holdout_set.csv

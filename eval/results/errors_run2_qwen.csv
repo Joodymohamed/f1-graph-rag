@@ -1,0 +1,2 @@
+id,category,turns,failure_stage,expected_intent,intent,expected_question,question_id,model,style,question,answer,extra_numbers,extra_names
+Q20,normal,,hallucination,,,,,qwen3.8-27b,zero_shot,Which drivers have the most wins at their home race?,Lewis Hamilton and Michael Schumacher are tied for the most home race wins with 9 victories each. They are followed by Alain Prost with 6 home wins and Jim Clark and Nigel Mansell with 5 each. These figures cover the period from 1950 to 2024 and exclude the Indianapolis 500.,[1950.0],[]

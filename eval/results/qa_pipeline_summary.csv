@@ -1,0 +1,6 @@
+tag,items,intent_acc,template_acc,entity_acc,retrieval_acc,oos_refusal_rate,false_refusals,empty_handled,clarification_asked
+run1,34,0.9706,0.9706,0.9706,0.9706,1.0,0,1.0,1.0
+run2,34,1.0,1.0,1.0,1.0,1.0,0,1.0,1.0
+run2_gptfew,34,1.0,1.0,1.0,1.0,1.0,0,1.0,1.0
+run2_qwen,34,1.0,1.0,1.0,1.0,1.0,0,1.0,1.0
+run2_gptzero,34,1.0,1.0,1.0,1.0,1.0,0,1.0,1.0

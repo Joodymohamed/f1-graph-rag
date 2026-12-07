@@ -1,0 +1,71 @@
+id,text,label
+1,What was Sebastian Vettel's points total in the 2013 season?,driver_performance
+2,How many races did Kimi Raikkonen win across his whole career?,driver_performance
+3,Give me Bottas's average finishing position at Sochi,driver_performance
+4,List every result Lando Norris had during 2021,driver_performance
+5,How often did Button finish in the top three in 2009?,driver_performance
+6,Tell me how Alonso did at the Hungaroring between 2005 and 2015,driver_performance
+7,Total career victories for Michael Schumacher?,driver_performance
+8,How many points did Mercedes collect in 2020?,constructor_performance
+9,What share of Haas starts ended with a classified finish from 2016 to 2020?,constructor_performance
+10,Who were the drivers for Ferrari in 2007?,constructor_performance
+11,How many times did Ferrari win at Monza?,constructor_performance
+12,How many victories did McLaren take in 1988?,constructor_performance
+13,Was Red Bull a reliable team between 2010 and 2013?,constructor_performance
+14,Which drivers drove for Williams in 2014?,constructor_performance
+15,Did Verstappen or Perez finish in front more often at Red Bull?,head_to_head
+16,Rosberg versus Hamilton in qualifying - who came out on top?,head_to_head
+17,Put Leclerc and Sainz side by side for the 2022 season,head_to_head
+18,Compare the careers of Lauda and Hunt,head_to_head
+19,How many times did Webber beat Vettel as teammates?,head_to_head
+20,Alonso vs Hamilton at McLaren - who was ahead more?,head_to_head
+21,Who scored more points in 2010 - Webber or Vettel?,head_to_head
+22,Which driver took victory at the 2021 Abu Dhabi Grand Prix?,race_circuit_facts
+23,Who stood on the podium at the 2016 Spanish Grand Prix?,race_circuit_facts
+24,In which country is the Sepang circuit?,race_circuit_facts
+25,How many World Championship races has Spa hosted?,race_circuit_facts
+26,Who is the most successful driver at Silverstone?,race_circuit_facts
+27,What city is the Hungaroring in?,race_circuit_facts
+28,Who finished second in the 2008 Brazilian Grand Prix?,race_circuit_facts
+29,How many poles did Hamilton take in 2015?,qualifying_grid
+30,Which driver had the most pole positions in the 2011 season?,qualifying_grid
+31,Who made up the most places at the 2022 Belgian Grand Prix?,qualifying_grid
+32,How many Q3 appearances did Gasly have in 2021?,qualifying_grid
+33,How many career pole positions does Leclerc have?,qualifying_grid
+34,Who climbed the most positions from their starting slot in Brazil 2016?,qualifying_grid
+35,Who was the pole leader in 2019?,qualifying_grid
+36,Which crew had the quickest stop at the 2021 Brazilian Grand Prix?,pit_stops
+37,What was the average number of stops per driver at the 2016 Monaco Grand Prix?,pit_stops
+38,How often did Hamilton pit during 2018?,pit_stops
+39,What was Ferrari's median pit stop time in 2019?,pit_stops
+40,Who pitted the most times at the 2020 Turkish Grand Prix?,pit_stops
+41,Show me the fastest pit stops of the 2022 Italian Grand Prix,pit_stops
+42,How many stops did Mercedes make in 2023?,pit_stops
+43,Who topped the standings in 2016?,season_history
+44,How many teams entered the 2010 championship?,season_history
+45,Who switched teams going from 2018 into 2019?,season_history
+46,List the different race winners of 2003,season_history
+47,Who won the drivers' title in 1994?,season_history
+48,How many rounds were on the 2005 calendar?,season_history
+49,Which drivers moved to a new team between 2013 and 2014?,season_history
+50,How has Leclerc done racing at Monaco as a home driver?,home_advantage
+51,Who has won their home race the most times?,home_advantage
+52,Did any local drivers race at the 2019 Italian Grand Prix?,home_advantage
+53,Are podiums more common for drivers racing in their own country?,home_advantage
+54,How did Alonso perform at his home Grand Prix in Spain?,home_advantage
+55,Which British drivers won at home since 2000?,home_advantage
+56,What is the home versus away podium rate between 1990 and 2010?,home_advantage
+57,Will Hamilton make the podium at the 2024 British Grand Prix?,podium_prediction
+58,Predict Sainz's result at Monza 2024 if he starts fourth,podium_prediction
+59,What is the probability Piastri finishes top three in the 2024 Hungarian Grand Prix?,podium_prediction
+60,Forecast a podium for Alonso at the 2023 Bahrain Grand Prix,podium_prediction
+61,Could Russell get on the podium at Silverstone 2023 starting from P3?,podium_prediction
+62,How likely is a podium for Perez at the 2024 Saudi Arabian Grand Prix?,podium_prediction
+63,Give me Norris's podium odds for the 2024 Dutch Grand Prix,podium_prediction
+64,What is the weather usually like at Spa?,out_of_scope
+65,How much is Max Verstappen paid per year?,out_of_scope
+66,Which tyre compound did Hamilton start the 2021 Abu Dhabi race on?,out_of_scope
+67,Who won the 2023 NBA finals?,out_of_scope
+68,What was the fastest lap of the 2019 Monaco Grand Prix?,out_of_scope
+69,Who won the sprint race in Brazil 2022?,out_of_scope
+70,Tell me a good pasta recipe,out_of_scope

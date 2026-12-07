@@ -1,0 +1,152 @@
+{
+  "grid": {
+    "min": 0.0,
+    "max": 24.0,
+    "median": 11.0,
+    "p01": 1.0,
+    "p99": 23.0
+  },
+  "grid_zero_start": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 0.0
+  },
+  "qualifying_position": {
+    "min": 1.0,
+    "max": 24.0,
+    "median": 11.0,
+    "p01": 1.0,
+    "p99": 23.0
+  },
+  "q1_gap_pct": {
+    "min": 0.0,
+    "max": 44.78205518189296,
+    "median": 1.2229814530748673,
+    "p01": 0.0,
+    "p99": 7.467998604085452,
+    "raw_max": 44.78205518189296,
+    "train_cap": 7.5961552977116655
+  },
+  "q2_recorded": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 1.0,
+    "p01": 0.0,
+    "p99": 1.0
+  },
+  "q3_recorded": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 1.0
+  },
+  "grid_penalty": {
+    "min": -8.0,
+    "max": 23.0,
+    "median": 0.0,
+    "p01": -3.0,
+    "p99": 7.0
+  },
+  "qualifying_missing": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 0.0
+  },
+  "qual_time_missing": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 1.0
+  },
+  "driver_position_before": {
+    "min": 1.0,
+    "max": 27.0,
+    "median": 11.0,
+    "p01": 1.0,
+    "p99": 24.0
+  },
+  "driver_points_share": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.12,
+    "p01": 0.0,
+    "p99": 1.0
+  },
+  "constructor_position_before": {
+    "min": 1.0,
+    "max": 12.0,
+    "median": 6.0,
+    "p01": 1.0,
+    "p99": 12.0
+  },
+  "constructor_points_share": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.1511627906976744,
+    "p01": 0.0,
+    "p99": 1.0
+  },
+  "driver_standing_missing": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 1.0
+  },
+  "constructor_standing_missing": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 1.0
+  },
+  "driver_podium_last5": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 1.0
+  },
+  "driver_avg_finish_last5": {
+    "min": 1.0,
+    "max": 24.0,
+    "median": 11.2,
+    "p01": 1.4,
+    "p99": 19.8
+  },
+  "constructor_podium_last5": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 0.9
+  },
+  "career_starts": {
+    "min": 0.0,
+    "max": 400.0,
+    "median": 82.0,
+    "p01": 1.0,
+    "p99": 339.0
+  },
+  "driver_form_missing": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 0.0
+  },
+  "constructor_form_missing": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0,
+    "p01": 0.0,
+    "p99": 0.0
+  },
+  "_source": "Milestone 1 modelling table, seasons 2003-2024, before imputation"
+}

@@ -1,0 +1,16 @@
+                         precision    recall  f1-score   support
+
+     driver_performance       1.00      1.00      1.00         2
+constructor_performance       1.00      0.50      0.67         2
+           head_to_head       1.00      1.00      1.00         2
+     race_circuit_facts       0.50      0.50      0.50         2
+        qualifying_grid       0.67      1.00      0.80         2
+              pit_stops       1.00      1.00      1.00         2
+         season_history       1.00      1.00      1.00         2
+         home_advantage       1.00      0.50      0.67         2
+      podium_prediction       0.00      0.00      0.00         2
+           out_of_scope       0.20      0.50      0.29         2
+
+               accuracy                           0.70        20
+              macro avg       0.74      0.70      0.69        20
+           weighted avg       0.74      0.70      0.69        20
