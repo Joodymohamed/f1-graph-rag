@@ -10,6 +10,7 @@ from src.llm_client import LLMError
 from src.logger import log_turn
 from src.session import (SLOT_QUESTIONS, adapt_years, follow_up_mode, match_candidate, merge, missing_required,
                          named_slots, new_cache, resolve_entities, resolve_race)
+from eval.common import faithfulness
 from src.templates import TEMPLATES, build_params, choose_question, used_params
 
 OOS_MESSAGE = (
@@ -242,6 +243,8 @@ class Assistant:
         answers = {}
         for m in models:
             answers[m] = generate(m, text, intent, entities, template["scope"], rows, self.prompt_style)
+            if answers[m].get("ok"):
+                answers[m]["grounding"] = faithfulness(answers[m]["text"], rows, text, entities, self.gaz, template["scope"])
         turn.update({"kind": "answer", "answers": answers, "prompt_style": self.prompt_style})
         return self.finish(turn)
 

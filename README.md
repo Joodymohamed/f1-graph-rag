@@ -48,7 +48,7 @@ The full report is [`report/Milestone3_Report.pdf`](report/Milestone3_Report.pdf
    GROQ_API_KEY=your_key
    ```
 
-   For the local model, install Ollama from ollama.com and run `ollama pull llama3.2:3b`. `python check_llm.py` sends one test request to each model.
+   For the local model, install Ollama from ollama.com and run `ollama pull llama3.2:3b`. `python check_llm.py` sends one test request to each model, and `python list_models.py` lists the models your Groq key can use.
 
    | Model | Family | Size | Hosted |
    |---|---|---|---|
@@ -65,6 +65,54 @@ The full report is [`report/Milestone3_Report.pdf`](report/Milestone3_Report.pdf
    ```
 
    The chat view answers questions with two chosen models side by side and shows the retrieval trace and the entity cache. The prediction view runs the podium model with a SHAP and LIME explanation.
+
+## Using the app
+
+### Asking a question
+
+Type a question in the chat box or click one of the example questions. Pick the two models to compare in the sidebar; each answer card shows the model, its latency and its token use.
+
+![Chat view with two model answers side by side](docs/chat.png)
+
+Every answer is checked against the rows the graph returned. If a model writes a number or a name that is not in those rows, its card shows a warning listing the values that could not be found. Under the latest answer, "Try next" suggests follow-up questions you can click.
+
+### Seeing how the answer was found
+
+Open the trace under an answer to see the detected intent and entities, the Cypher query that ran, the rows it returned and the subgraph they come from.
+
+![Retrieval trace with the Cypher query and the returned rows](docs/trace.png)
+
+### Choosing between similar names
+
+When a name matches more than one driver, the assistant asks which one you mean. Click an option or type the name.
+
+![Clarifying question with clickable options](docs/clarify.png)
+
+### Follow-up questions
+
+Short follow-ups such as "And in 2020?" reuse the driver and intent from the previous turn. The entity cache in the sidebar shows what the assistant currently remembers.
+
+![Follow-up question using the entity cache](docs/followup.png)
+
+### Predicting a podium
+
+Ask for a prediction in the chat, for example "Predict Verstappen at Zandvoort 2023 starting in 2 with 120 race starts". The extraction trace shows which values were read from the message; "Open prediction view" opens the form filled in with them. Values from your message are shown in green, values worked out from them in blue, and defaults (training medians) in grey. If the race is in the dataset, "Use real pre-race data" fills the remaining fields with the driver's real values before that race, shown in purple. Edit any field and run the prediction.
+
+![Prediction form filled in from the chat message](docs/prediction_form.png)
+
+The result shows the podium probability against the 0.34 threshold, the strongest SHAP contributions, the SHAP and LIME charts, and a plain-language explanation. If the explanation contradicts a SHAP sign, a warning appears under it.
+
+![Prediction result with probability bar, SHAP chart and explanation](docs/prediction_result.png)
+
+The "What if he started somewhere else?" chart re-runs the model for every grid slot from 1 to 20, keeping the other inputs, and shows from which slot a podium is predicted.
+
+![Podium probability for every grid slot](docs/what_if.png)
+
+### Questions outside the graph
+
+Questions the graph cannot answer, such as salaries, tyres or weather, are refused with a message that explains what the assistant covers.
+
+![Out-of-scope question refused](docs/out_of_scope.png)
 
 ## How the pre-race features are computed
 
@@ -131,4 +179,4 @@ python eval/score_qualitative.py
 | `eval_intent.py` | Rule-based vs LLM intent classifier on the 70-question test set or the 20-question held-out set: accuracy and confusion matrices |
 | `eval_qa.py` | 34 question-answering items (normal, ambiguous names, follow-ups, out of scope, empty results). Gold facts come from the correct template at evaluation time. Reports pipeline accuracy by stage, then correctness, faithfulness, out-of-scope refusal, latency and tokens for each model, zero-shot and few-shot |
 | `eval_explanations.py` | 6 driver-and-race prediction cases: explanation fidelity and causal language. `--rescore` recomputes both from a saved run without calling any model |
-| `qualitative_sheet.py`, `score_qualitative.py` | Print the 120-answer fluency sheet, record ratings with model names hidden, and summarise them |
+| `qualitative_sheet.py`, `rate_qualitative.py`, `score_qualitative.py` | Print the 120-answer fluency sheet, record ratings with model names hidden, and summarise them |

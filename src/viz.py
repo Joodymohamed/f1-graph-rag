@@ -73,26 +73,71 @@ def draw(sub):
     return fig
 
 
-def shap_bar(contribs, readable, k=10):
-    items = sorted(contribs.items(), key=lambda kv: abs(kv[1]), reverse=True)[:k][::-1]
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.barh([readable.get(f, f) for f, _ in items], [v * 100 for _, v in items],
-            color=["#2e8b57" if v > 0 else "#e10600" for _, v in items])
-    ax.axvline(0, color="black", linewidth=0.8)
-    ax.set_xlabel("Contribution to podium probability (percentage points)")
-    ax.set_title("Local SHAP explanation for this driver and race")
-    ax.tick_params(axis="y", labelsize=8)
+TEXT = "#8C8C99"
+GRID = (0.55, 0.55, 0.6, 0.25)
+UP, DOWN = "#2ECC71", "#E10600"
+
+
+def dark_axes(fig, ax, zero_line=True):
+    fig.patch.set_alpha(0)
+    ax.set_facecolor("none")
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(GRID)
+    ax.tick_params(colors=TEXT, labelsize=8)
+    ax.xaxis.label.set_color(TEXT)
+    ax.title.set_color(TEXT)
+    ax.grid(axis="x", color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+    if zero_line:
+        ax.axvline(0, color=TEXT, linewidth=0.8, alpha=0.6)
+
+
+def hbar(labels, values, xlabel, title):
+    fig, ax = plt.subplots(figsize=(7, 4.6))
+    bars = ax.barh(labels, values, color=[UP if v > 0 else DOWN for v in values], height=0.62)
+    span = max(abs(v) for v in values) if values else 1
+    fmt = "{:+.1f}" if span >= 1 else "{:+.3f}"
+    for b, v in zip(bars, values):
+        ax.text(v + (0.02 * span if v >= 0 else -0.02 * span), b.get_y() + b.get_height() / 2, fmt.format(v),
+                va="center", ha="left" if v >= 0 else "right", color=TEXT, fontsize=7)
+    ax.set_xlim(-span * 1.25, span * 1.25)
+    ax.set_xlabel(xlabel, fontsize=8)
+    ax.set_title(title, fontsize=10, loc="left", pad=10, color=TEXT)
+    dark_axes(fig, ax)
     fig.tight_layout()
     return fig
 
 
+def shap_bar(contribs, readable, k=10):
+    items = sorted(contribs.items(), key=lambda kv: abs(kv[1]), reverse=True)[:k][::-1]
+    return hbar([readable.get(f, f) for f, _ in items], [v * 100 for _, v in items],
+                "Contribution to podium probability (percentage points)", "Local SHAP explanation for this driver and race")
+
+
 def lime_bar(lime_list):
     items = list(lime_list)[::-1]
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.barh([c for c, _ in items], [w for _, w in items], color=["#2e8b57" if w > 0 else "#e10600" for _, w in items])
-    ax.axvline(0, color="black", linewidth=0.8)
-    ax.set_xlabel("LIME weight toward podium")
-    ax.set_title("Local LIME explanation")
-    ax.tick_params(axis="y", labelsize=8)
+    return hbar([c for c, _ in items], [w for _, w in items], "LIME weight toward podium", "Local LIME explanation")
+
+
+def what_if_line(xs, ps, threshold, current=None):
+    fig, ax = plt.subplots(figsize=(7, 2.8))
+    vals = [p * 100 for p in ps]
+    ax.axhline(threshold * 100, color=TEXT, linestyle="--", linewidth=0.9, alpha=0.8)
+    ax.text(xs[-1], threshold * 100 + 1.5, f"threshold {threshold:.2f}", color=TEXT, fontsize=7, va="bottom", ha="right")
+    ax.fill_between(xs, vals, threshold * 100, where=[v >= threshold * 100 for v in vals], color=UP, alpha=0.18, interpolate=True)
+    ax.plot(xs, vals, color=UP, linewidth=2, marker="o", markersize=3)
+    if current and 1 <= current <= 20:
+        cv = vals[int(current) - 1]
+        ax.scatter([current], [cv], s=70, color=DOWN, zorder=5)
+        ax.annotate(f"P{int(current)}: {cv:.1f}%", (current, cv), textcoords="offset points", xytext=(8, 8), color=TEXT, fontsize=8)
+    ax.set_xticks(xs)
+    ax.set_xlim(0.5, 20.5)
+    ax.set_ylim(0, max(100, max(vals) + 5) if max(vals) > 60 else max(threshold * 100 + 15, max(vals) + 10))
+    ax.set_xlabel("Starting grid position", fontsize=8)
+    ax.set_ylabel("Podium probability (%)", fontsize=8, color=TEXT)
+    dark_axes(fig, ax, zero_line=False)
+    ax.grid(axis="y", color=GRID, linewidth=0.6)
     fig.tight_layout()
     return fig
