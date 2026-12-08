@@ -230,7 +230,7 @@ def extract_numbers(text):
     out = {}
     if re.search(r"\b(from|on|starting (from|on)|starts? (from|on)) pole\b", text):
         out["grid"] = 1
-    m = re.search(r"\b(?:starting|starts|start|started|from|grid|lining up)\s+(?:from\s+|on\s+)?(?:p|position\s+|grid\s+)?(\d{1,2})(?:st|nd|rd|th)?\b", text)
+    m = re.search(r"\b(?:starting|starts|start|started|from|grid|lining up)\s+(?:from\s+|on\s+|in\s+|at\s+)?(?:p|position\s+|grid\s+|grid position\s+)?(\d{1,2})(?:st|nd|rd|th)?\b", text)
     if m and 0 <= int(m.group(1)) <= 30:
         out["grid"] = int(m.group(1))
     if re.search(r"\b(pit lane start|from the pit lane|starting from the pits)\b", text):
@@ -249,7 +249,7 @@ def extract_numbers(text):
         or re.search(r"\b(\d{1,2})(?:st|nd|rd|th)? in the constructors\b", text)
     if m:
         out["constructor_position_before"] = int(m.group(1))
-    m = re.search(r"\b(\d{1,3}) (?:career |previous |grand prix )?starts\b", text)
+    m = re.search(r"\b(\d{1,3}) (?:career |previous |grand prix |race |f1 |formula 1 )?(?:starts|races)\b", text)
     if m:
         out["career_starts"] = int(m.group(1))
     if re.search(r"\b(reached|made it to|got into|into) q3\b", text):

@@ -1,4 +1,5 @@
 import copy
+import re
 import time
 
 from src import llm_classifier, rule_classifier
@@ -20,6 +21,13 @@ REPHRASE_MESSAGE = (
     "I'm not sure which kind of question that is. Could you rephrase it? For example: "
     "\"How many podiums did Leclerc get in 2022?\" or \"Who won the 2019 German Grand Prix?\""
 )
+
+
+ELLIPTICAL = re.compile(r"^\W*(and|what about|how about|same for|also|now|then)\b|^\W*(in )?\d{4}\W*$", re.I)
+
+
+def elliptical(message):
+    return bool(ELLIPTICAL.search(message)) or len(re.findall(r"[a-z0-9]+", message.lower())) <= 3
 
 
 class Assistant:
@@ -63,7 +71,7 @@ class Assistant:
         return view
 
     def classify(self, message, ex, follow):
-        if follow and not rule_classifier.has_intent_keyword(message) and self.cache.get("intent"):
+        if follow and not rule_classifier.has_intent_keyword(message) and self.cache.get("intent") and elliptical(message):
             return {"label": self.cache["intent"], "source": "follow-up (cached intent)"}
         ent = summary(ex)
         if follow and ex.get("pronoun_driver") and not ex["drivers"] and self.cache["slots"].get("driver"):
@@ -97,7 +105,9 @@ class Assistant:
     def ask_ambiguous(self, turn, amb, context):
         g = self.gaz
         label_fn = {"driver": g.driver_label, "constructor": g.constructor_label, "circuit": g.circuit_label, "race": g.race_label}[amb["kind"]]
-        options = "\n".join(f"{i + 1}. {label_fn(c)}" for i, c in enumerate(amb["candidates"][:10]))
+        labels = [label_fn(c) for c in amb["candidates"][:10]]
+        turn["options"] = labels
+        options = "\n".join(f"{i + 1}. {label}" for i, label in enumerate(labels))
         mention = f" \"{amb['mention']}\"" if amb.get("mention") else ""
         text = f"\"{amb.get('mention', 'That')}\" matches more than one {amb['kind']}. Which one do you mean?\n{options}" if mention else \
             f"More than one {amb['kind']} matches. Which one do you mean?\n{options}"

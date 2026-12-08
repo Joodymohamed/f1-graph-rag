@@ -68,6 +68,7 @@ OUT_OF_SCOPE = [
     r"\bnascar\b", r"\bindycar\b", r"\bformula e\b", r"\bhow old\b", r"\bborn\b", r"\bbirthday\b", r"\bheight\b",
     r"\bsprint (race|results?|points)\b", r"\blives?\b", r"\bliving\b", r"\bmarried\b", r"\bwhere (does|did) (he|she)\b",
     r"\bhobb(y|ies)\b", r"\bfavou?rite\b", r"\binstagram\b", r"\bnet ?worth\b", r"\b2025\b.*\b(champion|won|winner)\b", r"\bnext season\b", r"\bpodcast\b",
+    r"\bhow much (does|did|do|is|was|will)\b.*\b(make|makes|made|earn|get paid|worth|cost|costs)\b", r"\bmoney\b", r"\bwages?\b", r"\bincome\b",
 ]
 
 ENTITY_BONUS = {

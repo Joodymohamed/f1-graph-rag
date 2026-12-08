@@ -1,3 +1,4 @@
+import html
 import math
 
 import pandas as pd
@@ -5,7 +6,7 @@ import streamlit as st
 
 from src.config import ARTIFACTS, DEFAULT_PROMPT_STYLE, DEPLOYED_CLASSIFIER, MODELS
 from src.entities import Gazetteer
-from src.explain import build_context, explain
+from src.explain import build_context, check_signs, explain
 from src.graph import Graph
 from src.llm_client import has_key
 from src.logger import log_turn
@@ -16,15 +17,68 @@ from src.viz import draw, lime_bar, shap_bar, tables
 
 st.set_page_config(page_title="Pit Wall — F1 Graph-RAG Assistant", page_icon=":material/sports_motorsports:", layout="wide")
 
+st.markdown("""
+<style>
+.chip {display:inline-block; padding:3px 11px; margin:3px 6px 3px 0; border-radius:999px;
+       background:rgba(225,6,0,0.10); border:1px solid rgba(225,6,0,0.35); font-size:0.85rem;}
+.chip b {opacity:0.7; font-weight:600; margin-right:4px;}
+.model-tag {display:inline-block; padding:2px 10px; border-radius:6px; background:rgba(128,128,128,0.15);
+            font-size:0.8rem; font-weight:600; margin-bottom:6px;}
+.prob-wrap {margin:6px 0 2px 0;}
+.prob-bar {position:relative; height:22px; border-radius:11px; background:rgba(128,128,128,0.22); overflow:visible;}
+.prob-fill {height:100%; border-radius:11px;}
+.prob-thr {position:absolute; top:-6px; bottom:-6px; width:3px; border-radius:2px; background:currentColor;}
+.prob-scale {position:relative; height:18px; font-size:0.75rem; margin-top:6px;}
+.prob-scale span {position:absolute; transform:translateX(-50%); white-space:nowrap; opacity:0.75;}
+.prob-top {position:relative; height:20px; font-size:0.8rem; font-weight:700;}
+.prob-top span {position:absolute; transform:translateX(-50%); white-space:nowrap;}
+.finish {display:inline-block; padding:4px 12px; border-radius:8px; font-weight:600;}
+</style>
+""", unsafe_allow_html=True)
+
+EXAMPLES = [
+    ("Driver performance", "How many podiums did Leclerc get in 2022?"),
+    ("Constructor performance", "How reliable was Williams between 2014 and 2021?"),
+    ("Head-to-head", "Who finished ahead more often, Norris or Ricciardo at McLaren?"),
+    ("Race and circuit facts", "Who won the 2019 German Grand Prix?"),
+    ("Qualifying and grid", "Which driver gained the most places from the grid at Monza in 2021?"),
+    ("Pit stops", "What was the fastest pit stop at the 2023 Qatar Grand Prix?"),
+    ("Season history", "Which drivers changed teams between 2020 and 2021?"),
+    ("Home advantage", "How does Hamilton perform at his home Grand Prix?"),
+    ("Podium prediction", "Predict Verstappen at the 2023 British Grand Prix"),
+    ("Out of scope", "What tyres did Verstappen use at the 2021 Abu Dhabi Grand Prix?"),
+]
+
+FIELD_GROUPS = [
+    ("Grid and qualifying", ["grid", "qualifying_position", "q1_gap_pct", "q2_recorded", "q3_recorded"]),
+    ("Championship standings before the race", ["driver_position_before", "driver_points_share", "constructor_position_before", "constructor_points_share"]),
+    ("Recent form", ["driver_podium_last5", "driver_avg_finish_last5", "constructor_podium_last5", "career_starts"]),
+]
+
 
 @st.cache_resource
 def load_graph():
-    return Graph()
+    graph = Graph()
+    graph.run("RETURN 1")
+    return graph
 
 
 @st.cache_resource
 def load_gazetteer(_graph):
     return Gazetteer.from_graph(_graph)
+
+
+def neo4j_unavailable(exc):
+    st.title(":material/sports_motorsports: Pit Wall")
+    st.error("Can't reach the Neo4j knowledge graph, so the assistant can't start.", icon=":material/cloud_off:")
+    st.markdown("Check that:\n"
+                "1. Neo4j is running (Neo4j Desktop or `neo4j start`).\n"
+                "2. `config.txt` in the project root has the right `URI`, `USERNAME` and `PASSWORD`.\n"
+                "3. The graph has been built with `python build_graph.py`.\n\n"
+                "Then reload this page.")
+    with st.expander("Error details"):
+        st.code(f"{type(exc).__name__}: {exc}")
+    st.stop()
 
 
 @st.cache_resource
@@ -35,8 +89,11 @@ def load_model():
         return None, str(exc)
 
 
-graph = load_graph()
-gaz = load_gazetteer(graph)
+try:
+    graph = load_graph()
+    gaz = load_gazetteer(graph)
+except Exception as exc:
+    neo4j_unavailable(exc)
 model, model_error = load_model()
 
 ss = st.session_state
@@ -45,69 +102,100 @@ ss.setdefault("history", [])
 ss.setdefault("view_radio", "Chat")
 if ss.pop("goto_prediction", False):
     ss["view_radio"] = "Prediction"
+if ss.pop("goto_chat", False):
+    ss["view_radio"] = "Chat"
 ss.setdefault("form_version", 0)
 ss.setdefault("prefill", None)
 ss.setdefault("pred_result", None)
 
 model_ids = list(MODELS.keys())
 
+
+def chips(items):
+    parts = [f"<span class='chip'><b>{html.escape(str(k))}</b>{html.escape(str(v))}</span>" for k, v in items]
+    st.markdown("".join(parts), unsafe_allow_html=True)
+
+
+def nice(key):
+    return key.replace("_", " ").capitalize()
+
+
 with st.sidebar:
     st.title(":material/sports_motorsports: Pit Wall")
     st.caption("Graph-RAG Formula 1 assistant · Neo4j knowledge graph + podium model")
-    view = st.radio("View", ["Chat", "Prediction"], key="view_radio")
+    view = st.radio("View", ["Chat", "Prediction"], key="view_radio", horizontal=True)
+    st.divider()
     st.subheader("Models to compare")
     model_a = st.selectbox("Model A", model_ids, index=0)
     model_b = st.selectbox("Model B", model_ids, index=1)
     for m in {model_a, model_b}:
         if not has_key(m):
             st.warning(f"No API key for {m}: answers will fall back to the retrieved results.")
-    ss.assistant.prompt_style = st.selectbox("Prompt style", ["few_shot", "zero_shot"], index=0 if DEFAULT_PROMPT_STYLE == "few_shot" else 1)
-    ss.assistant.classifier = st.selectbox("Intent classifier", ["llm", "rule"], index=0 if DEPLOYED_CLASSIFIER == "llm" else 1)
+    with st.expander("Settings"):
+        ss.assistant.prompt_style = st.selectbox("Prompt style", ["few_shot", "zero_shot"], index=0 if DEFAULT_PROMPT_STYLE == "few_shot" else 1)
+        ss.assistant.classifier = st.selectbox("Intent classifier", ["llm", "rule"], index=0 if DEPLOYED_CLASSIFIER == "llm" else 1)
+    st.divider()
     st.subheader("Entity cache")
     cache = ss.assistant.cache_view()
-    shown = {k: v for k, v in cache.items() if v is not None}
+    shown = {nice(k): v for k, v in cache.items() if v is not None}
     if shown:
-        st.table(pd.DataFrame({"slot": list(shown.keys()), "value": [str(v) for v in shown.values()]}))
+        st.dataframe(pd.DataFrame({"Slot": list(shown.keys()), "Value": [str(v) for v in shown.values()]}),
+                     hide_index=True, use_container_width=True)
+        st.caption("Follow-ups such as “And in 2020?” reuse these values and replace only the slot they name.")
     else:
         st.caption("Empty — ask a question to fill it.")
     if ss.assistant.pending:
-        st.info("Waiting for your answer to a clarifying question.")
-    if st.button("Reset conversation"):
+        st.info("Waiting for your answer to a clarifying question.", icon=":material/help:")
+    st.divider()
+    if st.button("New conversation", icon=":material/restart_alt:", use_container_width=True):
         ss.assistant = Assistant(graph, gaz, classifier=ss.assistant.classifier, prompt_style=ss.assistant.prompt_style)
         ss.history = []
+        ss.prefill = None
+        ss.pred_result = None
+        ss.pop("form_key", None)
+        ss.goto_chat = True
         st.rerun()
 
 
 def render_trace(turn):
-    with st.expander("Retrieval trace", expanded=False):
-        cls = turn.get("classifier", {})
-        c1, c2 = st.columns(2)
-        c1.markdown(f"**Detected intent:** `{turn.get('intent')}`  \n**Classifier:** {cls.get('source')}  \n**Follow-up:** {turn.get('follow_up')}")
-        c2.markdown(f"**Question type (template):** `{turn.get('question_id')}`  \n{turn.get('template_question', '')}")
-        st.markdown("**Extracted entities**")
-        st.json(turn.get("entities", {}))
-        st.markdown("**Cypher query**")
-        st.code(turn.get("cypher", ""), language="cypher")
-        st.markdown("**Parameters**")
-        st.json(turn.get("params", {}))
-        st.markdown("**Raw results**")
+    with st.expander("Retrieval trace", icon=":material/account_tree:", expanded=False):
         rows = turn.get("rows") or []
-        if rows:
-            st.dataframe(pd.DataFrame(rows), use_container_width=True)
-        else:
-            st.caption("No rows returned.")
-        if turn.get("graphical") and turn.get("subgraph"):
-            sub = turn["subgraph"]
-            node_df, edge_df, patterns, instances = tables(sub)
-            st.markdown("**Subgraph**")
-            st.pyplot(draw(sub))
-            t1, t2, t3 = st.tabs(["Nodes", "Edges", "Relationship statements"])
-            t1.dataframe(node_df, use_container_width=True)
-            t2.dataframe(edge_df, use_container_width=True)
-            t3.markdown("**Patterns**\n" + "\n".join(f"- `{p}`" for p in patterns))
-            t3.markdown("**Instances**\n" + "\n".join(f"- `{i}`" for i in instances))
-        elif rows and len(rows) == 1 and not turn.get("graphical"):
-            st.caption("Aggregate result (a count, total or average), so it is shown as values rather than a subgraph.")
+        graphical = bool(turn.get("graphical") and turn.get("subgraph"))
+        names = ["Intent and entities", "Cypher query", f"Results ({len(rows)} rows)"] + (["Subgraph"] if graphical else [])
+        tabs = st.tabs(names)
+        cls = turn.get("classifier", {})
+        with tabs[0]:
+            chips([("Intent", turn.get("intent")), ("Classifier", cls.get("source")), ("Follow-up", "yes" if turn.get("follow_up") else "no")])
+            st.markdown(f"**Question type:** `{turn.get('question_id')}` — {turn.get('template_question', '')}")
+            ents = turn.get("entities") or {}
+            if ents:
+                st.markdown("**Extracted entities**")
+                chips([(nice(k), v) for k, v in ents.items() if v is not None])
+        with tabs[1]:
+            st.code(turn.get("cypher", ""), language="cypher")
+            st.markdown("**Parameters**")
+            st.json(turn.get("params", {}))
+        with tabs[2]:
+            if rows:
+                st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+                if len(rows) == 1 and not turn.get("graphical"):
+                    st.caption("Aggregate result (a count, total or average), so it is shown as values rather than a subgraph.")
+            else:
+                st.caption("No rows returned.")
+        if graphical:
+            with tabs[3]:
+                sub = turn["subgraph"]
+                node_df, edge_df, patterns, instances = tables(sub)
+                st.pyplot(draw(sub))
+                c1, c2 = st.columns(2)
+                c1.markdown("**Nodes**")
+                c1.dataframe(node_df, use_container_width=True, hide_index=True)
+                c2.markdown("**Edges**")
+                c2.dataframe(edge_df, use_container_width=True, hide_index=True)
+                st.markdown("**Relationship statements**")
+                st.markdown("\n".join(f"- `{p}`" for p in patterns))
+                with st.expander("Instances"):
+                    st.markdown("\n".join(f"- `{i}`" for i in instances))
 
 
 def render_turn(turn, idx):
@@ -116,10 +204,10 @@ def render_turn(turn, idx):
     with st.chat_message("assistant"):
         kind = turn.get("kind")
         if kind == "answer":
-            cols = st.columns(len(turn["answers"]))
+            cols = st.columns(len(turn["answers"]), gap="medium")
             for col, (m, ans) in zip(cols, turn["answers"].items()):
-                with col:
-                    st.markdown(f"**{m}** · `{MODELS[m]['model']}`")
+                with col.container(border=True):
+                    st.markdown(f"<span class='model-tag'>{html.escape(m)} · {html.escape(MODELS[m]['model'])}</span>", unsafe_allow_html=True)
                     if not ans["ok"]:
                         st.error("API connection error")
                     st.markdown(ans["text"])
@@ -127,29 +215,74 @@ def render_turn(turn, idx):
                         st.caption(f"{ans['latency_s']} s · {ans.get('input_tokens')} in / {ans.get('output_tokens')} out tokens")
             render_trace(turn)
         elif kind == "no_data":
-            st.markdown(turn["message"])
+            st.info(turn["message"], icon=":material/database:")
             if turn.get("cypher"):
                 render_trace(turn)
         elif kind == "prediction":
             st.markdown(turn["message"])
-            st.json(turn.get("entities", {}))
-            if st.button("Open prediction view", key=f"open_pred_{idx}"):
+            ents = turn.get("entities") or {}
+            if ents:
+                chips([(nice(k), v) for k, v in ents.items() if v is not None])
+            prediction_trace(turn)
+            if st.button("Open prediction view", key=f"open_pred_{idx}", icon=":material/insights:"):
                 ss.prefill = turn["prefill"]
                 ss.pred_result = None
                 ss.goto_prediction = True
                 st.rerun()
+        elif kind == "clarify" and turn.get("options") and idx == len(ss.history) - 1 and ss.assistant.pending:
+            st.markdown(turn.get("message", "").split("\n")[0])
+            cols = st.columns(min(len(turn["options"]), 3))
+            for i, label in enumerate(turn["options"]):
+                if cols[i % len(cols)].button(label, key=f"opt_{idx}_{i}", use_container_width=True):
+                    ss.queued_choice = (str(i + 1), label)
+                    st.rerun()
+            st.caption("Click an option, or type the name.")
+        elif kind == "oos":
+            st.warning(turn.get("message", ""), icon=":material/block:")
         else:
             st.markdown(turn.get("message", ""))
 
 
+def prediction_trace(turn):
+    prefill = turn.get("prefill") or {}
+    cls = turn.get("classifier", {})
+    with st.expander("Extraction trace", icon=":material/account_tree:", expanded=False):
+        chips([("Intent", turn.get("intent")), ("Classifier", cls.get("source"))])
+        race = gaz.race_label(prefill["race_id"]) if prefill.get("race_id") else None
+        rows = [{"Field": "Driver", "Value": gaz.driver_name(prefill["driver_id"]) if prefill.get("driver_id") else "—"},
+                {"Field": "Race", "Value": race or ("hypothetical race" + (f", {prefill['year']}" if prefill.get("year") else ""))}]
+        found = [(FIELDS[f]["label"], prefill[f]) for f in FIELDS if prefill.get(f) is not None]
+        rows += [{"Field": label, "Value": value} for label, value in found]
+        st.dataframe(pd.DataFrame(rows).astype(str), hide_index=True, use_container_width=True)
+        if found:
+            st.caption("These feature values were read from your message. Every other feature starts at its default in the prediction view.")
+        else:
+            st.caption("No feature values were found in your message, so every feature starts at its default in the prediction view.")
+
+
+def examples_panel():
+    st.markdown("##### Try a question")
+    cols = st.columns(2)
+    for i, (label, q) in enumerate(EXAMPLES):
+        if cols[i % 2].button(f"**{label}** · {q}", key=f"ex_{i}", use_container_width=True):
+            ss.queued = q
+            st.rerun()
+
+
 def chat_view():
     st.header("Ask about Formula 1")
-    st.caption("Grounded in the Neo4j knowledge graph (Grand Prix results, qualifying, pit stops, 1950-2024). Follow-ups like “And in 2020?” reuse the entity cache.")
+    st.caption("Grounded in the Neo4j knowledge graph: Grand Prix results, qualifying and pit stops, 1950–2024.")
+    if not ss.history:
+        examples_panel()
     for i, turn in enumerate(ss.history):
         render_turn(turn, i)
-    message = st.chat_input("e.g. How many wins did Hamilton have at Silverstone before 2020?")
+    choice = ss.pop("queued_choice", None)
+    message = st.chat_input("e.g. How many wins did Hamilton have at Silverstone before 2020?") or ss.pop("queued", None) or (choice[0] if choice else None)
     if message:
-        turn = ss.assistant.handle(message, [model_a, model_b] if model_a != model_b else [model_a])
+        with st.spinner("Retrieving from the graph and asking the models…"):
+            turn = ss.assistant.handle(message, [model_a, model_b] if model_a != model_b else [model_a])
+        if choice and message == choice[0]:
+            turn["user"] = choice[1]
         ss.history.append(turn)
         if turn.get("kind") == "prediction":
             ss.prefill = turn["prefill"]
@@ -172,13 +305,13 @@ def build_prefill(prefill):
         else:
             values[f], sources[f] = defaults[f], "default"
     if sources["qualifying_position"] == "default" and sources["grid"] == "message" and values["grid"] > 0:
-        values["qualifying_position"] = values["grid"]
+        values["qualifying_position"], sources["qualifying_position"] = values["grid"], "derived"
     if sources["grid"] == "default" and sources["qualifying_position"] == "message":
-        values["grid"] = values["qualifying_position"]
+        values["grid"], sources["grid"] = values["qualifying_position"], "derived"
     if sources["q2_recorded"] == "default" and sources["q3_recorded"] == "default" and "message" in (sources["grid"], sources["qualifying_position"]):
         q = values["qualifying_position"]
-        values["q3_recorded"] = 1 if q <= 10 else 0
-        values["q2_recorded"] = 1 if q <= 15 else 0
+        values["q3_recorded"], sources["q3_recorded"] = (1 if q <= 10 else 0), "derived"
+        values["q2_recorded"], sources["q2_recorded"] = (1 if q <= 15 else 0), "derived"
     return values, sources, na, row
 
 
@@ -199,6 +332,52 @@ def graph_facts(driver_id, race_id, constructor_id):
         if rows:
             facts[name] = rows[0]
     return facts
+
+
+def field_widget(col, f, ver):
+    spec = FIELDS[f]
+    src = ss.form_sources.get(f)
+    label = f"{spec['label']}" + (f" ({spec['unit']})" if spec["unit"] else "")
+    if src == "message":
+        label = f":green[**{label}**]"
+    elif src == "derived":
+        label = f":blue[{label}]"
+    elif src == "default":
+        label = f":gray[{label} · default]"
+    if spec["type"] == "bool":
+        return col.checkbox(label, value=bool(ss.form_initial[f]), key=f"in_{f}_{ver}", help=spec["help"])
+    lo, hi = model.bounds(f)
+    return col.text_input(label, value=ss.form_initial[f], key=f"in_{f}_{ver}", help=f"{spec['help']} Valid range: {lo:g}-{hi:g}.",
+                          placeholder=f"{lo:g} – {hi:g}")
+
+
+def probability_bar(prob, threshold, podium):
+    colour = "#1f9d55" if podium else "#9aa0a6"
+    p = min(max(prob * 100, 0), 100)
+    t = threshold * 100
+    p_label = min(max(p, 4), 96)
+    st.markdown(f"""
+<div class='prob-wrap'>
+  <div class='prob-top'><span style='left:{p_label:.1f}%; color:{colour};'>{prob:.1%}</span></div>
+  <div class='prob-bar'>
+    <div class='prob-fill' style='width:{p:.1f}%; background:{colour};'></div>
+    <div class='prob-thr' style='left:calc({t:.1f}% - 1px);' title='Threshold {threshold:.2f}'></div>
+  </div>
+  <div class='prob-scale'>
+    <span style='left:2%;'>0%</span>
+    <span style='left:{t:.1f}%;'>threshold {threshold:.2f}</span>
+    <span style='left:97%;'>100%</span>
+  </div>
+</div>""", unsafe_allow_html=True)
+
+
+def finish_badge(actual):
+    if not actual:
+        st.markdown("<span class='finish' style='background:rgba(128,128,128,0.18);'>Actual finish unknown</span>", unsafe_allow_html=True)
+        return
+    good = "no podium" not in actual
+    bg = "rgba(31,157,85,0.18)" if good else "rgba(225,6,0,0.14)"
+    st.markdown(f"<span class='finish' style='background:{bg};'>Actual finish: {html.escape(actual)}</span>", unsafe_allow_html=True)
 
 
 def prediction_view():
@@ -231,27 +410,30 @@ def prediction_view():
     year = next((r["year"] for r in gaz.races if r["raceId"] == race_id), prefill.get("year"))
     note = season_note(year)
     if note:
-        st.warning(note)
-    st.markdown("Fields taken from your message are shown normally. Fields in :gray[grey] use default values (training medians); when only the grid or only the qualifying position is given, the other one defaults to the same position (no penalty assumed) and Q2/Q3 follow from it. Change any value before pressing Predict.")
+        st.warning(note, icon=":material/warning:")
+    st.markdown(":green[**Green**] fields come from your message · :blue[Blue] fields are derived from them "
+                "(if only the grid or only the qualifying position is given, the other takes the same value and Q2/Q3 follow) · "
+                ":gray[Grey] fields are defaults (training medians). Change any value before pressing Predict.")
+    grouped = [f for _, fs in FIELD_GROUPS for f in fs]
+    groups = FIELD_GROUPS + ([("Other", [f for f in FIELDS if f not in grouped])] if any(f not in grouped for f in FIELDS) else [])
     with st.form("features"):
-        cols = st.columns(3)
         values = {}
-        for i, (f, spec) in enumerate(FIELDS.items()):
-            src = ss.form_sources.get(f)
-            label = f"{spec['label']}" + (f" ({spec['unit']})" if spec["unit"] else "")
-            label = f":gray[{label} · default]" if src == "default" else (f"{label} · from {src}" if src else label)
-            col = cols[i % 3]
-            if spec["type"] == "bool":
-                values[f] = col.checkbox(label, value=bool(ss.form_initial[f]), key=f"in_{f}_{ver}", help=spec["help"])
-            else:
-                lo, hi = model.bounds(f)
-                values[f] = col.text_input(label, value=ss.form_initial[f], key=f"in_{f}_{ver}", help=f"{spec['help']} Valid range: {lo:g}-{hi:g}.",
-                                           placeholder=f"{lo:g} – {hi:g}")
-        st.markdown("**Not applicable (leave the related fields empty)**")
-        na_cols = st.columns(len(NA_FLAGS))
-        na = {flag: na_cols[i].checkbox(text, value=bool(ss.form_na.get(flag)), key=f"na_{flag}_{ver}") for i, (flag, text) in enumerate(NA_FLAGS.items())}
-        explain_model = st.selectbox("Explanation model", model_ids, index=0)
-        submitted = st.form_submit_button("Predict", type="primary")
+        for title, fs in groups:
+            fs = [f for f in fs if f in FIELDS]
+            if not fs:
+                continue
+            st.markdown(f"**{title}**")
+            cols = st.columns(3)
+            for i, f in enumerate(fs):
+                values[f] = field_widget(cols[i % 3], f, ver)
+        with st.expander("Not applicable (leave the related fields empty)"):
+            na_cols = st.columns(3)
+            na = {flag: na_cols[i % 3].checkbox(text.split(" (")[0], value=bool(ss.form_na.get(flag)), key=f"na_{flag}_{ver}", help=text)
+                  for i, (flag, text) in enumerate(NA_FLAGS.items())}
+        left, right = st.columns([2, 1])
+        explain_model = left.selectbox("Explanation model", model_ids, index=0)
+        right.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+        submitted = right.form_submit_button("Predict", type="primary", use_container_width=True, icon=":material/flag:")
     if submitted:
         clean, errors = model.validate(values, na)
         if errors:
@@ -260,38 +442,43 @@ def prediction_view():
             st.info("No probability is returned until every value is valid.")
             ss.pred_result = None
         else:
-            result = model.predict(clean)
-            shap_out = model.shap_local(result["scaled"])
-            try:
-                lime_list = model.lime_local(result["imputed"])
-            except Exception:
-                lime_list = []
-            row = ss.form_row
-            constructor_id = int(row["constructorId"]) if row is not None and not nan(row.get("constructorId")) else None
-            facts = graph_facts(driver_id, race_id, constructor_id) if race_id else None
-            actual = None
-            if row is not None and not nan(row.get("positionOrder")):
-                actual = f"P{int(row['positionOrder'])} ({'podium' if int(row['podium']) == 1 else 'no podium'})"
-            defaults_used = [f for f, s in ss.form_sources.items() if s == "default" and str(values.get(f)) == str(ss.form_initial.get(f))]
-            ctx = build_context(gaz.driver_name(driver_id), gaz.race_label(race_id) if race_id else "hypothetical race",
-                                result, shap_out, lime_list, model.global_shap, facts, defaults_used, actual)
-            exp = explain(explain_model, ctx)
+            with st.spinner("Running the model, SHAP and LIME, and writing the explanation…"):
+                result = model.predict(clean)
+                shap_out = model.shap_local(result["scaled"])
+                try:
+                    lime_list = model.lime_local(result["imputed"])
+                except Exception:
+                    lime_list = []
+                row = ss.form_row
+                constructor_id = int(row["constructorId"]) if row is not None and not nan(row.get("constructorId")) else None
+                facts = graph_facts(driver_id, race_id, constructor_id) if race_id else None
+                actual = None
+                if row is not None and not nan(row.get("positionOrder")):
+                    actual = f"P{int(row['positionOrder'])} ({'podium' if int(row['podium']) == 1 else 'no podium'})"
+                defaults_used = [f for f, s in ss.form_sources.items() if s in ("default", "derived") and str(values.get(f)) == str(ss.form_initial.get(f))]
+                ctx = build_context(gaz.driver_name(driver_id), gaz.race_label(race_id) if race_id else "hypothetical race",
+                                    result, shap_out, lime_list, model.global_shap, facts, defaults_used, actual)
+                exp = explain(explain_model, ctx)
+                conflicts = check_signs(exp["text"], shap_out["contributions"]) if exp.get("ok") else []
             ss.pred_result = {"result": result, "shap": shap_out, "lime": lime_list, "facts": facts, "actual": actual,
-                              "explanation": exp, "context": ctx}
+                              "explanation": exp, "context": ctx, "conflicts": conflicts}
             log_turn({"kind": "prediction", "driver_id": driver_id, "race_id": race_id, "inputs": clean,
                       "probability": result["probability"], "predicted_class": result["predicted_class"],
                       "shap": shap_out, "lime": lime_list, "graph_facts": facts, "prompt": exp.get("messages"),
                       "answer": exp["text"], "model": explain_model, "latency_s": exp.get("latency_s"),
-                      "input_tokens": exp.get("input_tokens"), "output_tokens": exp.get("output_tokens")})
+                      "input_tokens": exp.get("input_tokens"), "output_tokens": exp.get("output_tokens"), "sign_conflicts": conflicts})
     out = ss.pred_result
     if out:
         r = out["result"]
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Podium probability", f"{r['probability']:.1%}")
-        m2.metric("Predicted class", r["prediction"])
-        m3.metric("Threshold (Milestone 1)", f"{r['threshold']:.2f}")
-        m4.metric("Actual finish", out["actual"] or "unknown")
-        left, right = st.columns(2)
+        podium = r["probability"] >= r["threshold"]
+        with st.container(border=True):
+            m1, m2, m3 = st.columns([1, 1, 2])
+            m1.metric("Podium probability", f"{r['probability']:.1%}")
+            m2.metric("Predicted class", r["prediction"])
+            with m3:
+                probability_bar(r["probability"], r["threshold"], podium)
+                finish_badge(out["actual"])
+        left, right = st.columns(2, gap="large")
         with left:
             tab1, tab2 = st.tabs(["SHAP (local)", "LIME (local)"])
             tab1.pyplot(shap_bar(out["shap"]["contributions"], READABLE))
@@ -301,13 +488,20 @@ def prediction_view():
             else:
                 tab2.caption("LIME not available.")
         with right:
-            st.subheader("Explanation")
-            exp = out["explanation"]
-            st.caption(f"Model: {exp['model']}")
-            if not exp["ok"]:
-                st.error("API connection error")
-            st.markdown(exp["text"])
-            st.caption("Contributions show what the model relies on for this prediction; they are not causes of a podium.")
+            with st.container(border=True):
+                st.subheader("Explanation")
+                exp = out["explanation"]
+                st.markdown(f"<span class='model-tag'>{html.escape(exp['model'])}</span>", unsafe_allow_html=True)
+                if not exp["ok"]:
+                    st.error("API connection error")
+                st.markdown(exp["text"])
+                for c in out.get("conflicts") or []:
+                    direction = "raised" if c["said"] == "up" else "lowered"
+                    st.warning(f"Check: the explanation says the {c['label']} {direction} the probability, "
+                               f"but its SHAP contribution is {c['shap_points']:+.1f} points.", icon=":material/rule:")
+                if exp.get("latency_s") is not None:
+                    st.caption(f"{exp['latency_s']} s · {exp.get('input_tokens')} in / {exp.get('output_tokens')} out tokens")
+                st.caption("Contributions show what the model relies on for this prediction; they are not causes of a podium.")
             if out["facts"]:
                 with st.expander("Pre-race graph facts used (races strictly before this race)"):
                     st.json(out["facts"])

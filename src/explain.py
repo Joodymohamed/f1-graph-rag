@@ -1,4 +1,5 @@
 import json
+import re
 
 from src.llm_client import LLMError, chat
 from src.prediction import READABLE, top_contributions
@@ -79,3 +80,55 @@ def fallback(context):
     return (f"Podium probability {context['Podium probability']:.3f} → {context['Predicted class']} "
             f"(threshold {context['Decision threshold']}). The model relied most on: {up_txt} pushing up; {down_txt} pushing down. "
             "These are model contributions, not causes.")
+
+
+FEATURE_MENTIONS = {
+    "grid": [r"\bgrid\b(?! (change|penalt|drop))", r"\bstart(ing|ed|s)? (from|in|on|at) (p\d+|pole|the front|\d+(st|nd|rd|th))", r"pole[- ]position start", r"\bstarting position"],
+    "qualifying_position": [r"\bqualif\w* (position|result|on pole|p\d+|\d+(st|nd|rd|th))", r"\b(\d+(st|nd|rd|th)|pole)[- ](place )?qualifying", r"\bqualified \d+"],
+    "q1_gap_pct": [r"\bq1\b", r"gap to the fastest"],
+    "q2_recorded": [r"\bq2\b"],
+    "q3_recorded": [r"\bq3\b"],
+    "driver_position_before": [r"(?<!constructors' )(?<!constructors )(?<!team )championship (position|standing|place)", r"\b\d+(st|nd|rd|th)[- ]place (standing )?in the (drivers'? )?championship", r"\bdrivers'? championship"],
+    "constructor_position_before": [r"constructors'? championship", r"(team|constructor)'?s? (championship )?(position|standing)"],
+    "driver_points_share": [r"(?<!constructor )(?<!team )(?<!constructor's )(?<!team's )\bpoints share", r"\bdriver points share"],
+    "constructor_points_share": [r"(constructor|team)'?s? (\w+ )?points share", r"(constructor|team)'?s? share of"],
+    "driver_podium_last5": [r"(?<!team's )(?<!constructor's )\bpodium (rate|record)"],
+    "driver_avg_finish_last5": [r"\baverage finish"],
+    "constructor_podium_last5": [r"(team|constructor)'?s? (recent )?podium"],
+    "career_starts": [r"\bcareer starts\b"],
+}
+
+UP_WORDS = re.compile(r"\b(push(ed|es|ing)? (\w+ ){0,3}up|boost\w*|rais\w*|increas\w*|lift\w*|helped|positive|upward)\b")
+DOWN_WORDS = re.compile(r"\b(push(ed|es|ing)? (\w+ ){0,3}down|pull\w*|reduc\w*|lower(ed|s|ing)?|decreas\w*|negative|downward|subtract\w*|weigh\w* (it )?down)\b")
+SIGNED = re.compile(r"(?<![\w.])([+-])\s?\d+(\.\d+)?")
+CLAUSE = re.compile(r"[.;:]\s+|\bwhile\b|\bwhereas\b|\bbut\b|\bconversely\b|\bon the other hand\b|\bmeanwhile\b|\bhowever\b")
+
+
+def plain_text(text):
+    text = re.sub(r"[‐-―−]", "-", text or "").replace("’", "'").replace("**", "")
+    return text.lower()
+
+
+def check_signs(text, contributions, min_points=0.5):
+    conflicts = []
+    for clause in CLAUSE.split(plain_text(text)):
+        up, down = bool(UP_WORDS.search(clause)), bool(DOWN_WORDS.search(clause))
+        word_dir = 1 if up and not down else (-1 if down and not up else 0)
+        for feature, patterns in FEATURE_MENTIONS.items():
+            value = contributions.get(feature)
+            if value is None or abs(value) * 100 < min_points:
+                continue
+            match = next((m for p in patterns for m in [re.search(p, clause)] if m), None)
+            if not match:
+                continue
+            nearby = SIGNED.search(clause, match.end(), match.end() + 60)
+            said = (1 if nearby.group(1) == "+" else -1) if nearby else word_dir
+            if said and (said > 0) != (value > 0):
+                conflicts.append({"feature": feature, "label": READABLE.get(feature, feature),
+                                  "said": "up" if said > 0 else "down", "shap_points": round(value * 100, 1)})
+    seen, unique = set(), []
+    for c in conflicts:
+        if c["feature"] not in seen:
+            seen.add(c["feature"])
+            unique.append(c)
+    return unique
